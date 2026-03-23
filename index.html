@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caraland | Your Second Brain</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --sidebar-width: 240px;
+            --primary: #2dd4bf;
+            --primary-dark: #0d9488;
+            --secondary: #7c3aed;
+            --text: #1e293b;
+            --light-bg: #f8fafc;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text);
+            background-color: var(--light-bg);
+            display: flex;
+            min-height: 100vh;
+            margin: 0;
+        }
+        
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            height: 100vh;
+            position: fixed;
+            padding: 1.5rem;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+        
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 2rem;
+            max-width: 1200px;
+        }
+        
+        .moon-phase {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 1.5rem;
+        }
+        
+        .moon-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: conic-gradient(#000 0% 25%, #fff 25% 100%);
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.25rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .nav-item:hover {
+            background-color: #f1f5f9;
+        }
+        
+        .nav-item.active {
+            background-color: #e0f2fe;
+            color: var(--primary-dark);
+            font-weight: 500;
+        }
+        
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .square-icon {
+            width: 16px;
+            height: 16px;
+            background-color: currentColor;
+        }
+        
+        .circle-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            position: relative;
+        }
+        
+        .circle-icon.am::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 33%;
+            background-color: currentColor;
+            bottom: 0;
+            border-radius: 0 0 8px 8px;
+        }
+        
+        .circle-icon.noon::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 50%;
+            background-color: currentColor;
+            bottom: 0;
+            border-radius: 0 0 8px 8px;
+        }
+        
+        .circle-icon.pm::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: currentColor;
+            border-radius: 50%;
+        }
+        
+        .habit-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+        }
+        
+        .habit-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .habit-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            background-color: #f8fafc;
+        }
+        
+        .habit-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #cbd5e1;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .habit-checkbox.checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary);
+            border-radius: 4px;
+        }
+        
+        .goal-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+        }
+        
+        .goal-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .goal-item:last-child {
+            border-bottom: none;
+        }
+        
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .goal-title {
+            font-weight: 500;
+            flex: 1;
+        }
+        
+        .goal-progress {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) 0% 30%, #e2e8f0 30% 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .stand-input {
+            width: 100%;
+            min-height: 100px;
+            padding: 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            resize: none;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        
+        .stand-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.1);
+        }
+        
+        .timer {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: #f1f5f9;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            width: fit-content;
+        }
+        
+        .timer-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .mood-selector {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding: 1rem 0;
+            scrollbar-width: none;
+        }
+        
+        .mood-selector::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .mood-option {
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            background-color: #f1f5f9;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        
+        .mood-option.selected {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .tracker-grid {
+            display: grid;
+            grid-template-columns: repeat(31, 1fr);
+            gap: 0.5rem;
+            overflow-x: auto;
+        }
+        
+        .tracker-header {
+            position: sticky;
+            left: 0;
+            background-color: white;
+            z-index: 10;
+            min-width: 120px;
+        }
+        
+        .tracker-cell {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.375rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .tracker-cell.checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        .tracker-cell.am {
+            background-color: #f0fdf4;
+        }
+        
+        .tracker-cell.noon {
+            background-color: #ecfdf5;
+        }
+        
+        .tracker-cell.pm {
+            background-color: #f5f3ff;
+        }
+        
+        .month-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .month-card.current {
+            background-color: #f0fdfa;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .month-card.future {
+            opacity: 0.6;
+        }
+        
+        .month-stats {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .stat-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) 0% 75%, #e2e8f0 75% 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .tab-container {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .tab {
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+        }
+        
+        .tab.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .dot-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 0.5rem;
+        }
+        
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #e2e8f0;
+        }
+        
+        .dot.filled {
+            background-color: var(--primary);
+        }
+        
+        .spark-strip {
+            height: 8px;
+            background-color: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .spark-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 75%;
+            background-color: var(--primary);
+            border-radius: 4px;
+        }
+        
+        .accordion {
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+        
+        .accordion-header {
+            padding: 1rem;
+            background-color: #f8fafc;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .accordion-content {
+            padding: 1rem;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="moon-phase">
+            <div class="moon-icon"></div>
+            <div>
+                <div class="text-sm font-medium">Waxing Crescent</div>
+                <div class="text-xs text-gray-500">24% of cycle</div>
+            </div>
+        </div>
+        
+        <div class="nav-item active" onclick="showSection('habitat')">
+            <div class="nav-icon">
+                <div class="square-icon"></div>
+            </div>
+            <div>HABITAT</div>
+        </div>
+        
+        <div class="nav-item" onclick="showSection('am-dojo')">
+            <div class="nav-icon">
+                <div class="circle-icon am"></div>
+            </div>
+            <div>AM Dojo</div>
+        </div>
+        
+        <div class="nav-item" onclick="showSection('noon-dojo')">
+            <div class="nav-icon">
+                <div class="circle-icon noon"></div>
+            </div>
+            <div>1PM Dojo</div>
+        </div>
+        
+        <div class="nav-item" onclick="showSection('pm-dojo')">
+            <div class="nav-icon">
+                <div class="circle-icon pm"></div>
+            </div>
+            <div>PM Dojo</div>
+        </div>
+        
+        <div class="nav-item" onclick="showSection('daily-tracker')">
+            <div class="nav-icon">
+                <i class="fas fa-calendar-day"></i>
+            </div>
+            <div>Daily Tracker</div>
+        </div>
+        
+        <div class="nav-item" onclick="showSection('monthly-overview')">
+            <div class="nav-icon">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <div>Monthly Overview</div>
+        </div>
+        
+        <div class="nav-item" onclick="showSection('clear-space')">
+            <div class="nav-icon">
+                <i class="fas fa-broom"></i>
+            </div>
+            <div>Clear My Space</div>
+        </div>
+        
+        <div class="nav-item" onclick="showSection('dream-journal')">
+            <div class="nav-icon">
+                <i class="fas fa-moon"></i>
+            </div>
+            <div>Dream Journal</div>
+        </div>
+        
+        <div class="nav-item" onclick="showSection('planning-dojo')">
+            <div class="nav-icon">
+                <i class="fas fa-tasks"></i>
+            </div>
+            <div>Planning Dojo</div>
+        </div>
+        
+        <div class="nav-item" onclick="showSection('goals')">
+            <div class="nav-icon">
+                <i class="fas fa-bullseye"></i>
+            </div>
+            <div>Goals</div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Habitat Section -->
+        <div id="habitat" class="section">
+            <div class="flex justify-between items-center mb-8">
+                <h1 class="text-3xl font-bold">Hello, Cara</h1>
+                <div class="text-gray-500">
+                    <span id="current-date">March 22, 2023</span> • 
+                    <span id="day-of-year">Day 82 of 365</span>
+                </div>
+            </div>
+            
+            <div class="habit-card">
+                <h2 class="text-xl font-semibold mb-4">Today's Habits</h2>
+                <div class="habit-list" id="todays-habits">
+                    <!-- Dynamically populated based on time of day -->
+                </div>
+            </div>
+            
+            <div class="goal-card">
+                <h2 class="text-xl font-semibold mb-4">Current Goals</h2>
+                <div class="goal-item">
+                    <div class="goal-header">
+                        <input type="text" class="goal-title" value="Complete book draft" placeholder="Goal title">
+                        <div class="text-sm text-gray-500">12 days left</div>
+                        <div class="goal-progress">30%</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 30%;"></div>
+                    </div>
+                </div>
+                <div class="goal-item">
+                    <div class="goal-header">
+                        <input type="text" class="goal-title" value="Meditate daily" placeholder="Goal title">
+                        <div class="text-sm text-gray-500">45 days left</div>
+                        <div class="goal-progress">75%</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 75%;"></div>
+                    </div>
+                </div>
+                <div class="goal-item">
+                    <div class="goal-header">
+                        <input type="text" class="goal-title" value="Run 100 miles" placeholder="Goal title">
+                        <div class="text-sm text-gray-500">90 days left</div>
+                        <div class="goal-progress">42%</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 42%;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="habit-card">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold">Moon Phase</h2>
+                    <div class="flex items-center gap-2">
+                        <div class="moon-icon"></div>
+                        <span>Waxing Crescent</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="habit-card">
+                <h2 class="text-xl font-semibold mb-4">My Stand for the Day</h2>
+                <textarea class="stand-input" placeholder="What is your stand for today?"></textarea>
+            </div>
+            
+            <div class="flex gap-4 mt-6">
+                <button class="px-4 py-2 bg-teal-100 text-teal-800 rounded-lg" onclick="showSection('am-dojo')">AM Dojo</button>
+                <button class="px-4 py-2 bg-purple-100 text-purple-800 rounded-lg" onclick="showSection('noon-dojo')">1PM Dojo</button>
+                <button class="px-4 py-2 bg-indigo-100 text-indigo-800 rounded-lg" onclick="showSection('pm-dojo')">PM Dojo</button>
+            </div>
+        </div>
+        
+        <!-- AM Dojo Section -->
+        <div id="am-dojo" class="section hidden">
+            <h1 class="text-3xl font-bold mb-8">AM Dojo</h1>
+            
+            <div class="habit-card">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold">Dream Recall</h2>
+                    <div class="timer">
+                        <div class="timer-btn">
+                            <i class="fas fa-play"></i>
+                        </div>
+                        <span>5:00</span>
+                    </div>
+                </div>
+                <textarea class="stand-input mt-2" placeholder="Write down your dreams..."></textarea>
+            </div>
+            
+            <div class="habit-card">
+                <h2 class="text-xl font-semibold mb-4">Principles</h2>
+                <div class="text-gray-700">
+                    <p class="mb-2">1. Show up fully for each moment.</p>
+                    <p class="mb-2">2. Trust the process of becoming.</p>
+                    <p class="mb-2">3. Speak your truth with kindness.</p>
+                    <p>4. Create from abundance, not scarcity.</p>
+                </div>
+            </div>
+            
+            <div class="habit-card">
+                <h2 class="text-xl font-semibold mb-4">Daily Quote</h2>
+                <div class="italic text-gray-700">
+                    "The only way to make sense out of change is to plunge into it, move with it, and join the dance." — Alan Watts
+                </div>
+            </div>
+            
+            <div class="habit-card">
+                <h2 class="text-xl font-semibold mb-4">Chant / SGI</h2>
+                <a href="#" class="text-teal-600 hover:text-teal-800">Open Chanting Practice</a>
+            </div>
+            
+            <div class="habit-card">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold">Read</h2>
+                    <div class="timer">
+                        <div class="timer-btn">
+                            <i class="fas fa-play"></i>
+                        </div>
+                        <span>15:00</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="habit-card">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold">Meditate</h2>
+                    <div class="timer">
+                        <div class="timer-btn">
+                            <i class="fas fa-play"></i>
+                        </div>
+                        <span>10:00</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="habit-card">
+                <h2 class="text-xl font-semibold mb-4">Mental House Cleaning</h2>
+                <textarea class="stand-input" placeholder="Clear your mental space..."></textarea>
+            </div>
+            
+            <div class="habit-card">
+                <h2 class="text-xl font-semibold mb-4">Stand for the Day</h2>
+                <div class="bg-teal-50 p-4 rounded-lg">
+                    <p id="stand-text">Today I stand for clarity and presence in all my interactions.</p>
+                </div>
+            </div>
+            
+            <div class="habit-card">
+                <h2 class="text-xl font-semibold mb-4">AM Habits</h2>
+                <div class="habit-list">
+                    <div class="habit-item">
+                        <div class="habit-checkbox checked"><i class="fas fa-check"></i></div>
+                        <div>Morning pages</div>
+                    </div>
+                    <div class="habit-item">
+                        <div class="habit-checkbox"><i class="fas fa-check"></i></div>
+                        <div>Hydrate</div>
+                    </div>
+                    <div class="habit-item">
+                        <div class="habit-checkbox checked"><i class="fas fa-check"></i></div>
+                        <div>Protein breakfast</div>
+                    </div>
+                    <div class="habit-item">
+                        <div class="habit-checkbox"><i class="fas fa-check"></i></div>
+                        <div>Review goals</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion">
+                <div class="accordion-header" onclick="toggleAccordion('strengths')">
+                    <span>My Strengths</span>
+                    <i class="fas fa-chevron-down" id="strengths-icon"></i>
+                </div>
+                <div class="accordion-content hidden" id="strengths-content">
+                    <ul class="list-disc pl-5 text-gray-700">
+                        <li class="mb-2">Creative problem solving</li>
+                        <li class="mb-2">Empathetic listening</li>
+                        <li class="mb-2">Resilience in adversity</li>
+                        <li class="mb-2">Ability to see patterns</li>
+                        <li>Clear written communication</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 1PM Dojo Section -->
+        <div id="noon-dojo" class="section hidden">
+            <h1 class="text-3xl font-bold mb-8">1PM Dojo</h1>
+            
+            <div class="habit-card">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold">Stretch</h2>
+                    <div class="timer">
+                        <div class="timer-btn">
+                            <i class="fas fa-play"></i>
+                        </div>
+                        <span>5:00</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="habit-card">
+                <h2 class="text-xl font-semibold mb-4">Mood Check</h2>
+                <div class="mood-selector">
+                    <div class="mood-option selected">Focused</div>
+                    <div class="mood-option">Energized</div>
+                    <div class="mood-option">Calm</div>
+                    <div class="mood-option">Scattered</div>
+                    <div class="mood-option">Fatigued</div>
+                    <div class="mood-option">Anxious</div>
+                    <div class="mood-option">Creative</div>
+                    <div class="mood-option">Reflective</div>
+                </div>
+            </div>
+            
+            <div class="habit-card">
+                <h2 class="text-xl font-semibold mb-4">Clear My Space</h2>
+                <button class="px-4 py-2 bg-teal-100 text-teal-800 rounded-lg" onclick="showSection('clear-space')">Open Clear My Space</button>
+            </div>
+            
+            <div class="habit-card">
+                <h2 class="text-xl font-semibold mb-4">Restore Integrity</h2>
+                <textarea class="stand-input" placeholder="What needs to be acknowledged or completed?"></textarea>
+            </div>
+            
+            <div class="habit-card">
+                <h2 class="text-xl font-semibold mb-4">Plan Next 3 Hours</h2>
+                <textarea class="stand-input" placeholder="What are your priorities for the next 3 hours?"></textarea
+</html>
